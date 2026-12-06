@@ -38,7 +38,7 @@ app.use(cors({
     }
 
     pool.query(
-      "SELECT 1 FROM tracked_sites WHERE lower(domain)=$1 LIMIT 1",
+      "SELECT 1 FROM tracked_sites WHERE lower(regexp_replace(trim(domain), '^www[.]', ''))=$1 LIMIT 1",
       [hostname]
     )
     .then(({rowCount}) => cb(null, rowCount > 0))
