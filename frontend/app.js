@@ -45,7 +45,35 @@ window.openQR=id=>showQR(qrRows.find(q=>q.id===id));
 window.pauseQR=async(id,enabled)=>{try{await api("/api/qrs/"+id,{method:"PATCH",body:JSON.stringify({enabled})});await refreshAll()}catch(e){alert(e.message)}};
 $("siteForm").onsubmit=async e=>{e.preventDefault();try{const s=await api("/api/sites",{method:"POST",body:JSON.stringify({name:$("siteName").value,domain:$("siteDomain").value})});$("siteName").value="";$("siteDomain").value="";selectedSnippet=makeSnippet(s.id);$("snippet").textContent=selectedSnippet;say("siteMsg","Website added. Install its tracking snippet.");await refreshAll()}catch(e){say("siteMsg",e.message)}};
 function makeSnippet(id){return `<script async src="https://knowledgeforfun.github.io/vision-track/tracker.js" data-site-id="${id}" data-endpoint="${API}/api/track"></script>`}
-async function loadSites(){try{siteRows=await api("/api/sites");$("siteList").innerHTML=siteRows.length?`<table><thead><tr><th>NAME</th><th>DOMAIN</th><th>ID</th><th>ACTION</th></tr></thead><tbody>${siteRows.map(s=>`<tr><td>${esc(s.name)}</td><td>${esc(s.domain)}</td><td><small>${esc(s.id)}</small></td><td><button class="act" onclick="getSnippet('${s.id}')">Get snippet</button></td></tr>`).join("")}</tbody></table>`:'<p class="sub">No websites added.</p>'}catch(e){$("siteList").textContent=e.message}}
+
+async function loadSites(){
+  try {
+    siteRows = await api("/api/sites");
+    $("siteList").innerHTML = siteRows.length
+      ? `<table>
+          <thead><tr>
+            <th>NAME</th><th>DOMAIN</th><th>ID</th><th>ACTION</th>
+          </tr></thead>
+          <tbody>
+            ${siteRows.map(s => `
+              <tr>
+                <td>${esc(s.name)}</td>
+                <td>${esc(s.domain)}</td>
+                <td><small>${esc(s.id)}</small></td>
+                <td>
+                  <button class="act" onclick="getSnippet('${s.id}')">Get snippet</button>
+                  <button class="act" onclick="deleteSite('${s.id}')">Delete</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`
+      : '<p class="sub">No websites added.</p>';
+  } catch(e) {
+    $("siteList").textContent = e.message;
+  }
+}
+
 window.getSnippet=id=>{selectedSnippet=makeSnippet(id);$("snippet").textContent=selectedSnippet};
 $("copySnippet").onclick=async()=>{if(!selectedSnippet)return alert("Select a website first.");await navigator.clipboard.writeText(selectedSnippet);$("copySnippet").textContent="Copied"};
 async function loadStats(){try{const s=await api("/api/stats");$("sQrs").textContent=s.qrs;$("sScans").textContent=s.scans;$("sEvents").textContent=s.events;$("sSites").textContent=s.sites;$("aScans").textContent=s.scans;$("aViews").textContent=s.page_views;$("aClicks").textContent=s.clicks;$("aSites").textContent=s.sites}catch(e){}}
