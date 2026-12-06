@@ -42,7 +42,10 @@ app.use(cors({
       "SELECT 1 FROM tracked_sites WHERE lower(regexp_replace(trim(domain), '^www[.]', ''))=$1 LIMIT 1",
       [hostname]
     )
-    .then(({rowCount}) => cb(null, rowCount > 0))
+    .then(({rowCount}) => {
+  console.log("CORS DB MATCH:", hostname, "ROWS:", rowCount);
+  cb(null, rowCount > 0);
+})
     .catch(() => cb(null, false));
   }
 }));
