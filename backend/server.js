@@ -24,7 +24,6 @@ const normalizeHost = host =>- host.toLowerCase().replace(/^www\./, "");
 
 app.use(helmet({crossOriginResourcePolicy:{policy:"cross-origin"}}));
 
-
 app.use(cors({
   origin: (origin, cb) => {
     if (!origin) return cb(null, true);
