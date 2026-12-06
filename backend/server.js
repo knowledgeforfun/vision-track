@@ -97,6 +97,48 @@ app.post("/api/sites",auth,asyncRoute(async(req,res)=>{
  if(!/^(?=.{3,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(domain))return res.status(400).json({error:"Enter a domain such as example.com."});
  const {rows}=await pool.query("INSERT INTO tracked_sites(owner_id,name,domain) VALUES($1,$2,$3) RETURNING id,name,domain,created_at",[req.user.id,p.data.name,domain]);res.status(201).json(rows[0]);
 }));
+// DELETE WEBSITE API — paste here
+
+app.delete("/api/sites/:id", auth, asyncRoute(async (req, res) => {
+  const parsed = z.string().uuid().safeParse(req.params.id);
+  if (!parsed.success) {
+    return res.status(400).json({ error: "Invalid website ID." });
+  }
+
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const { rows } = await client.query(
+      "SELECT id FROM tracked_sites WHERE id=$1 AND owner_id=$2 FOR UPDATE",
+      [parsed.data, req.user.id]
+    );
+
+    if (!rows[0]) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "Website not found." });
+    }
+
+    await client.query(
+      "DELETE FROM web_events WHERE site_id=$1",
+      [parsed.data]
+    );
+
+    await client.query(
+      "DELETE FROM tracked_sites WHERE id=$1 AND owner_id=$2",
+      [parsed.data, req.user.id]
+    );
+
+    await client.query("COMMIT");
+    res.json({ ok: true });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+}));
 
 app.get("/api/stats",auth,asyncRoute(async(req,res)=>{
  const [q,s,w,e]=await Promise.all([
