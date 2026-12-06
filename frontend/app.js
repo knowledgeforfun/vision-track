@@ -74,6 +74,23 @@ async function loadSites(){
   }
 }
 
+window.deleteSite = async id => {
+  const site = siteRows.find(s => s.id === id);
+  if (!site) return;
+
+  if (!confirm(`Delete website "${site.name}"?\n\nIts analytics history will also be permanently deleted.`)) return;
+
+  try {
+    await api("/api/sites/" + id, { method: "DELETE" });
+    selectedSnippet = "";
+    $("snippet").textContent = "Select a website to generate its tracking snippet.";
+    say("siteMsg", "Website deleted successfully.");
+    await refreshAll();
+  } catch(e) {
+    alert(e.message);
+  }
+};
+
 window.getSnippet=id=>{selectedSnippet=makeSnippet(id);$("snippet").textContent=selectedSnippet};
 $("copySnippet").onclick=async()=>{if(!selectedSnippet)return alert("Select a website first.");await navigator.clipboard.writeText(selectedSnippet);$("copySnippet").textContent="Copied"};
 async function loadStats(){try{const s=await api("/api/stats");$("sQrs").textContent=s.qrs;$("sScans").textContent=s.scans;$("sEvents").textContent=s.events;$("sSites").textContent=s.sites;$("aScans").textContent=s.scans;$("aViews").textContent=s.page_views;$("aClicks").textContent=s.clicks;$("aSites").textContent=s.sites}catch(e){}}
