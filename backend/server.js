@@ -24,31 +24,21 @@ const normalizeHost = host =>- host.toLowerCase().replace(/^www\./, "");
 
 app.use(helmet({crossOriginResourcePolicy:{policy:"cross-origin"}}));
 
+
 app.use(cors({
   origin: (origin, cb) => {
-    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
-    console.log("CORS CHECK:", origin);
+    if (!origin) return cb(null, true);
 
-    let hostname;
     try {
       const parsed = new URL(origin);
       if (parsed.protocol !== "https:") return cb(null, false);
-      hostname = normalizeHost(parsed.hostname);
+      return cb(null, true);
     } catch {
       return cb(null, false);
     }
-
-    pool.query(
-      "SELECT 1 FROM tracked_sites WHERE lower(regexp_replace(trim(domain), '^www[.]', ''))=$1 LIMIT 1",
-      [hostname]
-    )
-    .then(({rowCount}) => {
-  console.log("CORS DB MATCH:", hostname, "ROWS:", rowCount);
-  cb(null, rowCount > 0);
-})
-    .catch(() => cb(null, false));
   }
 }));
+
 
 app.use(express.json({limit:"30kb"}));
 
