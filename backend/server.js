@@ -18,10 +18,36 @@ if (!process.env.DATABASE_URL || !JWT_SECRET) {
   process.exit(1);
 }
 const pool = new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_URL.includes("localhost")?false:{rejectUnauthorized:false},max:5});
+
 const allowedOrigins = (process.env.FRONTEND_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean);
+const normalizeHost = host =>- host.toLowerCase().replace(/^www\./, "");
+
 app.use(helmet({crossOriginResourcePolicy:{policy:"cross-origin"}}));
-app.use(cors({origin:(origin,cb)=>{if(!origin || allowedOrigins.length===0 || allowedOrigins.includes(origin) || allowedOrigins.includes("*"))return cb(null,true);return cb(new Error("Origin not allowed by CORS"));}}));
+
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+
+    let hostname;
+    try {
+      const parsed = new URL(origin);
+      if (parsed.protocol !== "https:") return cb(null, false);
+      hostname = normalizeHost(parsed.hostname);
+    } catch {
+      return cb(null, false);
+    }
+
+    pool.query(
+      "SELECT 1 FROM tracked_sites WHERE lower(domain)=$1 LIMIT 1",
+      [hostname]
+    )
+    .then(({rowCount}) => cb(null, rowCount > 0))
+    .catch(() => cb(null, false));
+  }
+}));
+
 app.use(express.json({limit:"30kb"}));
+
 
 const asyncRoute = fn => (req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 const urlSchema = z.string().url().refine(v=>["http:","https:"].includes(new URL(v).protocol),"Only http/https URLs are allowed");
