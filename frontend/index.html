@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VISION TRACK — QR & Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-symbol">V</span><div><b>VISION</b><small>TRACK</small></div></div>
+      <p class="nav-caption">WORKSPACE</p>
+      <button class="nav active" data-page="overview">◫ <span>Overview</span></button>
+      <button class="nav" data-page="qrs">▦ <span>Dynamic QR Codes</span></button>
+      <button class="nav" data-page="websites">◎ <span>Websites</span></button>
+      <button class="nav" data-page="analytics">⌁ <span>Analytics</span></button>
+      <div class="side-bottom"><span>PRIVATE BETA</span><button id="logout" class="link-btn hidden">Sign out ↗</button></div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">CONTROL CENTRE</div><h1 id="pageHeading">Overview</h1></div>
+        <div id="account" class="account">Not signed in</div>
+      </header>
+
+      <section id="setupBanner" class="banner">
+        <b>Backend connection not configured</b>
+        <p>Deploy the backend to Render, then add its URL in <code>config.js</code>. Follow the README included in this project.</p>
+      </section>
+
+      <section id="auth" class="panel auth">
+        <div class="eyebrow">ADMIN ACCESS</div><h2>Welcome to VISION TRACK</h2>
+        <p class="sub">Create your administrator account or sign in.</p>
+        <div class="fields"><input id="email" type="email" placeholder="Email address" autocomplete="username"><input id="password" type="password" placeholder="Password (minimum 8 characters)" autocomplete="current-password"></div>
+        <div class="actions"><button class="primary" id="loginBtn">Sign in</button><button class="secondary" id="registerBtn">Create account</button></div>
+        <p id="authMsg" class="message"></p>
+        <p class="hint">MVP note: the first account is not automatically an owner. Registration is open in this starter; deploy privately and disable registration after creating your account.</p>
+      </section>
+
+      <div id="app" class="hidden">
+        <section id="overviewPage" class="page">
+          <div class="stats">
+            <article class="stat"><span>QR CODES</span><strong id="sQrs">—</strong><small>Created in your account</small></article>
+            <article class="stat"><span>TOTAL SCANS</span><strong id="sScans">—</strong><small>Redirect events recorded</small></article>
+            <article class="stat"><span>WEB EVENTS</span><strong id="sEvents">—</strong><small>Page views + clicks</small></article>
+            <article class="stat"><span>WEBSITES</span><strong id="sSites">—</strong><small>Connected properties</small></article>
+          </div>
+          <div class="two">
+            <article class="panel"><div class="eyebrow">QUICK ACTION</div><h2>Create a dynamic QR</h2><p class="sub">Print once. Update the destination anytime.</p><button class="primary" data-open="qrs">Create QR ↗</button></article>
+            <article class="panel"><div class="eyebrow">WEBSITE ANALYTICS</div><h2>Connect a website</h2><p class="sub">Install a small tracking script on your own website.</p><button class="secondary" data-open="websites">Add website ↗</button></article>
+          </div>
+          <article class="panel"><div class="eyebrow">LATEST ACTIVITY</div><h2>Recent QR scans</h2><div id="recent" class="table-wrap"><p class="sub">No scan activity yet.</p></div></article>
+        </section>
+
+        <section id="qrsPage" class="page hidden">
+          <article class="panel">
+            <div class="eyebrow">QR MANAGEMENT</div><h2>Create a dynamic QR</h2><p class="sub">The QR contains a permanent redirect URL. You can change its destination later.</p>
+            <form id="qrForm" class="form"><label>QR name<input id="qrName" required placeholder="Business card"></label><label>Destination URL<input id="qrDestination" type="url" required placeholder="https://example.com"></label><button class="primary">Generate QR</button></form>
+            <p id="qrMsg" class="message"></p>
+          </article>
+          <article class="panel"><div class="eyebrow">YOUR LIBRARY</div><h2>Dynamic QR codes</h2><div id="qrList" class="table-wrap"><p class="sub">Loading QR codes…</p></div></article>
+        </section>
+
+        <section id="websitesPage" class="page hidden">
+          <article class="panel">
+            <div class="eyebrow">PROPERTY TRACKING</div><h2>Connect a website</h2><p class="sub">Only connect websites you own or are authorised to manage.</p>
+            <form id="siteForm" class="form"><label>Website name<input id="siteName" required placeholder="My portfolio"></label><label>Domain<input id="siteDomain" required placeholder="example.com"></label><button class="primary">Add website</button></form>
+            <p id="siteMsg" class="message"></p>
+          </article>
+          <article class="panel"><div class="eyebrow">INSTALLATION</div><h2>Tracking snippet</h2><p class="sub">Select a website below, copy its snippet and paste it before the closing body tag on your website.</p><pre id="snippet">Add a website to generate its tracking snippet.</pre><button class="secondary" id="copySnippet">Copy snippet</button></article>
+          <article class="panel"><div class="eyebrow">CONNECTED PROPERTIES</div><h2>Your websites</h2><div id="siteList" class="table-wrap"><p class="sub">No websites yet.</p></div></article>
+        </section>
+
+        <section id="analyticsPage" class="page hidden">
+          <div class="stats">
+            <article class="stat"><span>QR SCANS</span><strong id="aScans">—</strong><small>All time</small></article>
+            <article class="stat"><span>PAGE VIEWS</span><strong id="aViews">—</strong><small>Tracked websites</small></article>
+            <article class="stat"><span>CLICK EVENTS</span><strong id="aClicks">—</strong><small>Tracked interactions</small></article>
+            <article class="stat"><span>WEBSITES</span><strong id="aSites">—</strong><small>Connected properties</small></article>
+          </div>
+          <article class="panel"><div class="eyebrow">QR PERFORMANCE</div><h2>Scans by QR code</h2><div id="qrReport" class="table-wrap"></div></article>
+          <article class="panel"><div class="eyebrow">WEBSITE ACTIVITY</div><h2>Recent events</h2><div id="webReport" class="table-wrap"></div></article>
+          <p class="hint">Analytics are estimates. This MVP does not use fingerprinting or collect precise location. Browser and device categories are inferred from user-agent data. Automated preview bots may count as scans.</p>
+        </section>
+      </div>
+      <footer>VISION TRACK <span>·</span> QR MANAGEMENT & WEB ANALYTICS</footer>
+    </main>
+  </div>
+
+  <div id="qrModal" class="modal hidden"><div class="modal-box"><button id="closeModal" class="close">×</button><div class="eyebrow">YOUR DYNAMIC QR</div><h2 id="modalName">QR created</h2><canvas id="qrCanvas"></canvas><p id="modalUrl" class="modal-url"></p><div class="actions"><button class="primary" id="download">Download PNG</button><button class="secondary" id="copyUrl">Copy QR URL</button></div><p class="hint">Print this code. Updating the destination will not change the QR image.</p></div></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
